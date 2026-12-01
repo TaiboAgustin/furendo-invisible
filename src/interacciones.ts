@@ -492,6 +492,15 @@ async function responderA(i: Interaccion, deps: Deps): Promise<Respuesta> {
           notes: ctx.receptor.notes,
           address: null,
       });
+      embed.fields = [
+        ...(embed.fields ?? []),
+        {
+          name: 'Dirección para el envío',
+          value: ctx.receptor.address
+            ? ctx.receptor.address.slice(0, 1024)
+            : 'No cargó una. Si el regalo es físico, preguntale con /preguntar cómo hacérselo llegar.',
+        },
+      ];
       if (ctx.evento.status === 'revelado') {
         embed.fields = [...(embed.fields ?? []), { name: 'Quién te regaló a vos', value: ctx.regalador.nombre }];
         embed.footer = { text: 'Ya pasó la revelación.' };
