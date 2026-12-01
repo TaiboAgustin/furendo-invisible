@@ -597,6 +597,16 @@ test('/deseos quitar con algo que no está, o con la lista vacía, no toca nada'
   assert.deepEqual(ultima.deseosGuardados, [null]);
 });
 
+test('/mi-amigo muestra la dirección de envío, o avisa que no la cargó', async () => {
+  const con = await manejarInteraccion(comando('mi-amigo'), deps().d);
+  assert.equal(con.type, 4);
+  if (con.type === 4) assert.match(JSON.stringify(con.data.embeds), /Dirección para el envío.*Calle Falsa 123/);
+
+  const sinDireccion = { ...ctx, receptor: { ...ctx.receptor, address: null } };
+  const sin = await manejarInteraccion(comando('mi-amigo'), deps({ contexto: sinDireccion }).d);
+  if (sin.type === 4) assert.match(JSON.stringify(sin.data.embeds), /No cargó una/);
+});
+
 test('todos los comandos definidos tienen manejador', async () => {
   for (const c of COMANDOS) {
     const r = texto(await manejarInteraccion(comando(c.name, 'x', false, [{ name: 'tono', value: 'original' }]), deps().d));
